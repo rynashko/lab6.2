@@ -1,0 +1,2952 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Yahor Rynashko — Video Editor & Motion</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..800&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-paper: #dadada;
+            --ink-black: #111111;
+            --white: #ffffff;
+            --acid-lime: #b8ff2c;
+            --electric-cobalt: #2952ff;
+            --solar-orange: #ff5714;
+            --scale: 1;
+            --stage-h: 900px;
+            --ease-wow: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        html, body {
+            background-color: var(--bg-paper);
+            color: var(--ink-black);
+            font-family: "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            font-weight: 500;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a, button, input, select {
+            color: inherit;
+            text-decoration: none;
+            font-family: inherit;
+        }
+
+        .view-hidden {
+            display: none !important;
+        }
+
+        /* =========================================================
+           НАВИГАЦИЯ И КНОПКА СВЯЗИ НА ОСНОВНОМ САЙТЕ
+           ========================================================= */
+        .nav-pill {
+            position: fixed;
+            left: 36px;
+            top: 28px;
+            z-index: 9000;
+            height: 48px;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(17, 17, 17, 0.1);
+            border-radius: 99px;
+            display: flex;
+            padding: 4px;
+            font-size: 14px;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.15);
+        }
+
+        .nav-pill a {
+            position: relative;
+            z-index: 2;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            border-radius: 99px;
+            color: var(--ink-black);
+            transition: color 0.25s ease;
+            white-space: nowrap;
+        }
+
+        .nav-pill a.active {
+            color: var(--white);
+        }
+
+        .nav-blob {
+            position: absolute;
+            top: 4px;
+            bottom: 4px;
+            left: 4px;
+            background: var(--ink-black);
+            border-radius: 99px;
+            z-index: 1;
+            transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .header-contact {
+            position: fixed;
+            right: 36px;
+            top: 28px;
+            z-index: 9000;
+            width: 148px;
+            height: 48px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--ink-black);
+            color: var(--white);
+            border-radius: 99px;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .header-contact:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
+        }
+
+        /* =========================================================
+           СЕКЦИЯ 1: ГЛАВНАЯ
+           ========================================================= */
+        .hero-wrapper {
+            position: relative;
+            width: 100%;
+            height: calc(var(--stage-h) * var(--scale));
+            overflow: hidden;
+            background-color: var(--bg-paper);
+        }
+
+        .stage {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 1440px;
+            height: var(--stage-h);
+            transform: scale(var(--scale));
+            transform-origin: 0 0;
+        }
+
+        .stage > * {
+            position: absolute;
+        }
+
+        .hero-photo {
+            left: 345px;
+            top: 30px;
+            width: 750px;
+            height: 870px;
+            -webkit-mask-image:
+                linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent),
+                linear-gradient(180deg, #000 0%, #000 82%, transparent 100%);
+            -webkit-mask-composite: source-in;
+            mask-image:
+                linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent),
+                linear-gradient(180deg, #000 0%, #000 82%, transparent 100%);
+            mask-composite: intersect;
+            pointer-events: none;
+        }
+
+        .hero-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: 50% 6%;
+            display: block;
+            filter: grayscale(1) contrast(1.08);
+            transition: transform 0.15s ease-out;
+        }
+
+        .hero-title {
+            left: 57px;
+            top: 245px;
+            font-family: "Archivo", sans-serif;
+            font-stretch: 104%;
+            font-variation-settings: "wdth" 104;
+            font-weight: 640;
+            font-size: 94px;
+            line-height: 0.88;
+            letter-spacing: -0.06em;
+            text-transform: uppercase;
+            color: var(--ink-black);
+        }
+
+        .hero-title .line {
+            display: block;
+            overflow: hidden;
+            padding-bottom: 6px;
+        }
+
+        .hero-title .line span {
+            display: block;
+            animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(105%); }
+            to { transform: translateY(0); }
+        }
+
+        .role-subtitle {
+            left: 57px;
+            top: 465px;
+            width: 280px;
+            font-size: 16px;
+            line-height: 1.4;
+            font-weight: 600;
+            color: var(--ink-black);
+        }
+
+        .availability-status {
+            left: 57px;
+            top: 535px;
+            display: inline-flex;
+            align-items: center;
+            font-size: 14px;
+            color: rgba(17, 17, 17, 0.8);
+        }
+
+        .availability-status span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: var(--ink-black);
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulseDot 2s infinite;
+        }
+
+        @keyframes pulseDot {
+            50% { opacity: 0.25; }
+        }
+
+        .right-doing {
+            left: 990px;
+            top: 270px;
+            width: 395px;
+            perspective: 750px;
+        }
+
+        .right-doing-inner {
+            transform: rotateY(-14deg) rotateX(5deg) scale(1.03);
+            transform-origin: right center;
+            transition: transform 0.4s var(--ease-wow);
+        }
+
+        .right-doing:hover .right-doing-inner {
+            transform: rotateY(-8deg) rotateX(2deg) scale(1.05);
+        }
+
+        .right-doing .label {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(17, 17, 17, 0.58);
+            margin-bottom: 14px;
+            display: block;
+        }
+
+        .right-doing p {
+            font-family: "Archivo", sans-serif;
+            font-weight: 600;
+            font-size: 27px;
+            line-height: 1.16;
+            letter-spacing: -0.03em;
+            color: var(--ink-black);
+        }
+
+        .software-logos {
+            left: 440px;
+            top: 815px;
+            width: 560px;
+            display: flex;
+            justify-content: space-between;
+            color: var(--ink-black);
+            font-family: "Archivo", sans-serif;
+            font-stretch: 112%;
+            font-variation-settings: "wdth" 112;
+            font-weight: 600;
+            font-size: 17px;
+            opacity: 0.85;
+        }
+
+        @media (max-width: 760px) {
+            .nav-pill {
+                top: auto;
+                bottom: 14px;
+                left: 50%;
+                transform: translateX(-50%);
+                font-size: 12px;
+                height: 44px;
+            }
+            .nav-pill a {
+                padding: 0 11px;
+            }
+            .header-contact {
+                top: 16px;
+                right: 16px;
+                width: 126px;
+                height: 42px;
+                font-size: 13px;
+            }
+            .hero-wrapper {
+                width: 100%;
+                height: auto;
+                overflow: visible;
+            }
+            .stage {
+                position: relative;
+                width: 100%;
+                height: auto;
+                transform: none !important;
+                display: flex;
+                flex-direction: column;
+                gap: 20px;
+                padding: 74px 16px 32px;
+            }
+            .stage > * {
+                position: relative !important;
+                left: auto !important;
+                right: auto !important;
+                top: auto !important;
+            }
+            .hero-title {
+                font-size: 58px;
+                order: 1;
+            }
+            .role-subtitle {
+                order: 2;
+                width: auto;
+            }
+            .availability-status {
+                order: 3;
+            }
+            .hero-photo {
+                order: 4;
+                width: calc(100% + 32px);
+                margin: 0 -16px;
+                height: 450px;
+                -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent 100%);
+                mask-image: linear-gradient(180deg, #000 80%, transparent 100%);
+            }
+            .hero-photo img {
+                object-position: 50% 6%;
+            }
+            .right-doing {
+                order: 5;
+                width: 100%;
+                perspective: none;
+            }
+            .right-doing-inner {
+                transform: none;
+            }
+            .right-doing p {
+                font-size: 21px;
+            }
+            .software-logos {
+                order: 6;
+                width: 100%;
+                font-size: 12px;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+        }
+
+        /* =========================================================
+           СЕКЦИЯ 2: 3D-ШАР КЕЙСОВ
+           ========================================================= */
+        .sphere-section {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            height: 100vh;
+            min-height: 720px;
+            background: linear-gradient(
+                180deg,
+                var(--bg-paper) 0%,
+                #828286 6%,
+                #1a1b20 16%,
+                #0e0f12 100%
+            );
+            color: #f4f4f4;
+            overflow: hidden;
+            user-select: none;
+            cursor: grab;
+        }
+
+        .sphere-section:active {
+            cursor: grabbing;
+        }
+
+        .sphere-bg-watermark {
+            position: absolute;
+            top: 52%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1;
+            pointer-events: none;
+            text-align: center;
+            width: 100%;
+            padding: 0 24px;
+        }
+
+        .sphere-bg-watermark span {
+            display: block;
+            font-family: "Archivo", sans-serif;
+            font-stretch: 112%;
+            font-variation-settings: "wdth" 112;
+            font-weight: 800;
+            font-size: clamp(68px, 13.5vw, 220px);
+            line-height: 0.88;
+            letter-spacing: -0.05em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.065);
+            white-space: nowrap;
+        }
+
+        .sphere-drag-hint {
+            position: absolute;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.45);
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        .sphere-stage {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-top: 40px;
+            z-index: 5;
+        }
+
+        .sphere-cloud {
+            position: relative;
+            width: 0;
+            height: 0;
+        }
+
+        .sphere-card {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 214px;
+            height: 146px;
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 14px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 18px 44px rgba(0, 0, 0, 0.72);
+            will-change: transform, opacity;
+            transition: box-shadow 0.35s ease, border-color 0.25s ease;
+        }
+
+        .sphere-card.theme-light { background: #f3f2ee; color: #111111; }
+        .sphere-card.theme-dark { background: #1a1c22; color: #f5f5f7; }
+        .sphere-card.theme-lime { background: linear-gradient(135deg, #c8ff47 0%, #8de000 100%); color: #0e110a; }
+        .sphere-card.theme-cobalt { background: linear-gradient(135deg, #2b59ff 0%, #13225c 100%); color: #ffffff; }
+        .sphere-card.theme-orange { background: linear-gradient(135deg, #ff6b1a 0%, #c92a00 100%); color: #ffffff; }
+        .sphere-card.theme-violet { background: linear-gradient(135deg, #7c3aed 0%, #2e1065 100%); color: #ffffff; }
+
+        .sphere-card.is-hovered {
+            z-index: 9999 !important;
+            border-color: #ffffff;
+            box-shadow: 0 0 36px rgba(255, 255, 255, 0.35), 0 28px 65px rgba(0, 0, 0, 0.9);
+        }
+
+        .sc-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            opacity: 0.76;
+        }
+
+        .sc-metric {
+            font-family: "Archivo", sans-serif;
+            font-weight: 800;
+            font-size: 32px;
+            line-height: 0.95;
+            letter-spacing: -0.04em;
+        }
+
+        .sc-title {
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1.25;
+        }
+
+        /* =========================================================
+           СЕКЦИЯ 3: ОБО МНЕ
+           ========================================================= */
+        .about-dark-section {
+            position: relative;
+            z-index: 3;
+            width: 100%;
+            min-height: 92vh;
+            background-color: #0d0d0f;
+            color: #b8b8be;
+            padding: 120px 48px 104px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 52px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .about-dark-inner {
+            width: 100%;
+            max-width: 1344px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 38px;
+        }
+
+        .about-kicker-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #9e9ea8;
+            padding-bottom: 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .about-big-statement {
+            font-family: "Archivo", sans-serif;
+            font-stretch: 106%;
+            font-variation-settings: "wdth" 106;
+            font-weight: 700;
+            font-size: clamp(38px, 6.2vw, 94px);
+            line-height: 0.96;
+            letter-spacing: -0.045em;
+            text-transform: uppercase;
+            max-width: 1180px;
+        }
+
+        .running-light-text {
+            display: inline-block;
+            color: #b8b8be;
+            background: linear-gradient(
+                110deg,
+                #b8b8be 0%,
+                #b8b8be 38%,
+                #ffffff 50%,
+                #b8b8be 62%,
+                #b8b8be 100%
+            );
+            background-size: 240% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: whiteBeamRun 4.5s linear infinite;
+        }
+
+        @keyframes whiteBeamRun {
+            0% { background-position: 120% 0; }
+            100% { background-position: -120% 0; }
+        }
+
+        .about-compact-subtext {
+            max-width: 540px;
+            font-size: 16px;
+            line-height: 1.5;
+            color: #b8b8be;
+        }
+
+        .about-marquee-wrap {
+            width: 100%;
+            overflow: hidden;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 22px 0;
+        }
+
+        .about-marquee-track {
+            display: flex;
+            width: max-content;
+            animation: marqueeScroll 24s linear infinite;
+        }
+
+        .about-marquee-track:hover {
+            animation-play-state: paused;
+        }
+
+        .about-marquee-item {
+            font-family: "Archivo", sans-serif;
+            font-weight: 600;
+            font-size: clamp(20px, 2.4vw, 32px);
+            letter-spacing: -0.02em;
+            text-transform: uppercase;
+            padding-right: 48px;
+            white-space: nowrap;
+        }
+
+        @keyframes marqueeScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        @media (max-width: 900px) {
+            .about-dark-section {
+                padding: 88px 20px 104px;
+            }
+        }
+
+        /* =========================================================
+           СЕКЦИЯ 4: ТЕХНОЛОГИИ ПО КРУГУ
+           ========================================================= */
+        .tech-orbit-section {
+            position: relative;
+            z-index: 4;
+            width: 100%;
+            min-height: 100vh;
+            background: radial-gradient(circle at 50% 24%, #182336 0%, #090c13 58%, #040508 100%);
+            color: #ffffff;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 96px 36px 56px;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            user-select: none;
+            cursor: grab;
+        }
+
+        .tech-orbit-section:active {
+            cursor: grabbing;
+        }
+
+        .tech-orbit-top {
+            position: relative;
+            z-index: 30;
+            max-width: 1368px;
+            width: 100%;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 24px;
+        }
+
+        .tech-orbit-heading {
+            font-family: "Archivo", sans-serif;
+            font-stretch: 104%;
+            font-variation-settings: "wdth" 104;
+            font-weight: 700;
+            font-size: clamp(32px, 4.2vw, 58px);
+            line-height: 0.94;
+            letter-spacing: -0.04em;
+            text-transform: uppercase;
+        }
+
+        .tech-orbit-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tech-nav-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.06);
+            color: #ffffff;
+            font-size: 16px;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            transition: background 0.2s ease, transform 0.2s ease, color 0.2s ease;
+        }
+
+        .tech-nav-btn:hover {
+            background: #ffffff;
+            color: #090c13;
+            transform: scale(1.06);
+        }
+
+        .tech-center-spotlight-beams {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 340px;
+            display: flex;
+            justify-content: space-between;
+            align-items: stretch;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .tech-beam-side {
+            width: 10px;
+            height: 78%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.14) 85%, transparent 100%);
+        }
+
+        .tech-beam-center {
+            width: 38px;
+            height: 82%;
+            background: linear-gradient(180deg, #ffffff 0%, rgba(255, 255, 255, 0.35) 65%, transparent 100%);
+            box-shadow: 0 0 54px rgba(255, 255, 255, 0.45);
+        }
+
+        .tech-stage-floor {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 34%;
+            background: linear-gradient(180deg, rgba(22, 34, 52, 0.25) 0%, #050609 45%, #020203 100%);
+            border-top: 1px solid rgba(255, 255, 255, 0.14);
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .tech-carousel-stage {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 450px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tech-carousel-ring {
+            position: relative;
+            width: 0;
+            height: 0;
+        }
+
+        .tech-orbit-item {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 256px;
+            height: 312px;
+            border-radius: 14px;
+            background: linear-gradient(160deg, rgba(35, 39, 48, 0.96) 0%, rgba(12, 14, 19, 0.98) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 0 24px 55px rgba(0, 0, 0, 0.78);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
+            will-change: transform, opacity;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease, background 0.35s ease, color 0.35s ease;
+        }
+
+        .tech-orbit-item.is-center {
+            background: linear-gradient(155deg, #ffffff 0%, #cbd5e1 68%, #94a3b8 100%);
+            color: #090c13;
+            border-color: #ffffff;
+            box-shadow:
+                0 0 65px rgba(255, 255, 255, 0.45),
+                0 28px 65px rgba(0, 0, 0, 0.85);
+        }
+
+        .tech-orbit-item::after {
+            content: "";
+            position: absolute;
+            left: 6%;
+            right: 6%;
+            top: calc(100% + 10px);
+            height: 92px;
+            border-radius: 12px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, transparent 100%);
+            transform: scaleY(-1);
+            opacity: 0.45;
+            pointer-events: none;
+        }
+
+        .toi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            opacity: 0.72;
+        }
+
+        .toi-badge {
+            width: 66px;
+            height: 66px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.09);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: "Archivo", sans-serif;
+            font-weight: 800;
+            font-size: 24px;
+            letter-spacing: -0.04em;
+        }
+
+        .tech-orbit-item.is-center .toi-badge {
+            background: #090c13;
+            color: #ffffff;
+            border-color: #090c13;
+        }
+
+        .toi-title {
+            font-family: "Archivo", sans-serif;
+            font-weight: 700;
+            font-size: 20px;
+            line-height: 1.15;
+            margin-bottom: 6px;
+        }
+
+        .toi-desc {
+            font-size: 13px;
+            line-height: 1.42;
+            opacity: 0.84;
+        }
+
+        .tech-orbit-bottom {
+            position: relative;
+            z-index: 30;
+            max-width: 1368px;
+            width: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            text-align: center;
+        }
+
+        .tech-active-caption {
+            font-size: 14px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 0.04em;
+        }
+
+        .tech-orbit-hint {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.45);
+        }
+
+        @media (max-width: 760px) {
+            .tech-orbit-section {
+                padding: 82px 16px 84px;
+                min-height: 840px;
+            }
+            .tech-orbit-top {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .tech-center-spotlight-beams {
+                width: 220px;
+            }
+            .tech-orbit-item {
+                width: 205px;
+                height: 266px;
+                padding: 15px;
+            }
+        }
+
+        /* =========================================================
+           СЕКЦИЯ 5: ПРИГЛАШЕНИЕ В ОНЛАЙН-РЕДАКТОР (НА ОСНОВНОЙ СТРАНИЦЕ)
+           ========================================================= */
+        .studio-invite-section {
+            position: relative;
+            z-index: 5;
+            width: 100%;
+            background: #0a0c10;
+            color: #ffffff;
+            padding: 104px 36px 124px;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .studio-invite-card {
+            max-width: 1368px;
+            margin: 0 auto;
+            border-radius: 22px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: radial-gradient(circle at 82% 20%, rgba(41, 82, 255, 0.28) 0%, rgba(18, 21, 29, 0.96) 58%, #0d0f14 100%);
+            padding: 56px 48px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 36px;
+            box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+        }
+
+        .studio-invite-copy {
+            max-width: 780px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .studio-invite-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            width: fit-content;
+            padding: 6px 14px;
+            border-radius: 99px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #f4f4f6;
+        }
+
+        .studio-invite-title {
+            font-family: "Archivo", sans-serif;
+            font-weight: 700;
+            font-size: clamp(28px, 3.8vw, 52px);
+            line-height: 1.02;
+            letter-spacing: -0.035em;
+        }
+
+        .studio-invite-text {
+            font-size: 18px;
+            line-height: 1.55;
+            color: rgba(255, 255, 255, 0.84);
+        }
+
+        .open-editor-page-btn {
+            height: 58px;
+            padding: 0 32px;
+            border-radius: 99px;
+            background: #ffffff;
+            color: #0b0d12;
+            font-size: 15px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 14px 36px rgba(255, 255, 255, 0.2);
+            transition: transform 0.22s var(--ease-wow), box-shadow 0.22s ease;
+        }
+
+        .open-editor-page-btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 20px 44px rgba(255, 255, 255, 0.32);
+        }
+
+        @media (max-width: 760px) {
+            .studio-invite-section {
+                padding: 84px 16px 108px;
+            }
+            .studio-invite-card {
+                padding: 36px 22px;
+            }
+            .studio-invite-text {
+                font-size: 16px;
+            }
+        }
+
+        /* =========================================================
+           ОТДЕЛЬНАЯ СТРАНИЦА РАБОЧЕГО ПРОСТРАНСТВА РЕДАКТОРА
+           ========================================================= */
+        .editor-page-view {
+            min-height: 100vh;
+            width: 100%;
+            background: #0b0d12;
+            color: #f4f4f6;
+            padding: 20px 28px 36px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .editor-page-topbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 18px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .editor-page-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .back-to-site-btn {
+            height: 38px;
+            padding: 0 16px;
+            border-radius: 99px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.06);
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.2s ease;
+        }
+
+        .back-to-site-btn:hover {
+            background: rgba(255, 255, 255, 0.16);
+        }
+
+        .editor-page-title {
+            font-family: "Archivo", sans-serif;
+            font-weight: 700;
+            font-size: 18px;
+            letter-spacing: -0.02em;
+            text-transform: uppercase;
+        }
+
+        .studio-upload-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .file-upload-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 38px;
+            padding: 0 18px;
+            border-radius: 99px;
+            background: #ffffff;
+            color: #0d0f12;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .file-upload-label:hover {
+            transform: translateY(-1px);
+        }
+
+        .file-upload-input {
+            display: none;
+        }
+
+        .studio-btn {
+            height: 38px;
+            padding: 0 14px;
+            border-radius: 99px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(255, 255, 255, 0.06);
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .studio-btn:hover {
+            border-color: rgba(255, 255, 255, 0.45);
+            background: rgba(255, 255, 255, 0.14);
+        }
+
+        .studio-btn.is-primary {
+            background: var(--electric-cobalt);
+            border-color: rgba(255, 255, 255, 0.24);
+        }
+
+        .studio-btn.is-primary:hover {
+            background: #3b66ff;
+        }
+
+        .studio-workspace {
+            display: grid;
+            grid-template-columns: minmax(0, 1.5fr) minmax(340px, 1fr);
+            gap: 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 18px;
+        }
+
+        .preview-stage {
+            position: relative;
+            aspect-ratio: 16 / 9;
+            width: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #050608;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .preview-stage canvas {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .preview-placeholder {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 24px;
+            text-align: center;
+            background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.05) 0%, rgba(6, 7, 10, 0.92) 72%);
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .preview-placeholder.is-hidden {
+            opacity: 0;
+        }
+
+        .preview-placeholder strong {
+            font-family: "Archivo", sans-serif;
+            font-size: 19px;
+            text-transform: uppercase;
+        }
+
+        .preview-placeholder span {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.62);
+            max-width: 360px;
+        }
+
+        .inspector-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+            background: rgba(13, 15, 20, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 12px;
+            padding: 16px;
+            max-height: 560px;
+            overflow-y: auto;
+        }
+
+        .inspector-row-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .inspector-block {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .inspector-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.58);
+        }
+
+        .studio-input, .studio-select {
+            width: 100%;
+            height: 36px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(255, 255, 255, 0.06);
+            color: #ffffff;
+            padding: 0 10px;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .studio-input:focus, .studio-select:focus {
+            border-color: #ffffff;
+        }
+
+        .studio-select option {
+            background: #14171f;
+            color: #ffffff;
+        }
+
+        .preset-pills {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 7px;
+        }
+
+        .preset-pill {
+            padding: 7px 9px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.05);
+            color: #f4f4f6;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+        }
+
+        .preset-pill.active {
+            background: #ffffff;
+            color: #0d0f12;
+            border-color: #ffffff;
+        }
+
+        .sound-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .range-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.78);
+        }
+
+        .range-row input[type="range"] {
+            flex: 1;
+            accent-color: #ffffff;
+            cursor: pointer;
+        }
+
+        .timeline-bar {
+            background: rgba(13, 15, 20, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            padding: 16px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+        }
+
+        .timeline-top-controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .transport-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .timecode-readout {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 12px;
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            padding: 6px 12px;
+            border-radius: 8px;
+        }
+
+        .trim-scrubber-wrap {
+            position: relative;
+            height: 46px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+        }
+
+        .trim-active-region {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.24) 100%);
+            border-left: 3px solid #ffffff;
+            border-right: 3px solid #ffffff;
+            pointer-events: none;
+            transition: left 0.12s ease, width 0.12s ease;
+        }
+
+        .scrubber-input {
+            position: relative;
+            z-index: 4;
+            width: 100%;
+            accent-color: #ffffff;
+            cursor: pointer;
+        }
+
+        .trim-stretch-controls {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .export-status-note {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.68);
+        }
+
+        @media (max-width: 980px) {
+            .studio-workspace {
+                grid-template-columns: 1fr;
+            }
+            .inspector-panel {
+                max-height: none;
+            }
+            .trim-stretch-controls {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .editor-page-view {
+                padding: 16px 14px 36px;
+            }
+            .inspector-row-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* =========================================================
+           ФЕЕРИЧНОЕ 3D-ОТКРЫТИЕ КАРТОЧЕК
+           ========================================================= */
+        .card-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.12) 0%, rgba(6, 7, 10, 0.9) 72%);
+            backdrop-filter: blur(14px);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            opacity: 0;
+            pointer-events: none;
+            perspective: 1200px;
+            transition: opacity 0.35s ease;
+        }
+
+        .card-modal-backdrop.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .card-modal {
+            width: 100%;
+            max-width: 560px;
+            background: linear-gradient(155deg, #1b1e26 0%, #101217 100%);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 20px;
+            padding: 34px;
+            color: #ffffff;
+            position: relative;
+            overflow: hidden;
+            transform: translateY(48px) rotateX(18deg) scale(0.76);
+            transition: transform 0.55s var(--ease-wow), box-shadow 0.55s ease;
+        }
+
+        .card-modal::before {
+            content: "";
+            position: absolute;
+            top: -120%;
+            left: -40%;
+            width: 180%;
+            height: 75px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+            transform: rotate(-18deg);
+            pointer-events: none;
+            opacity: 0;
+        }
+
+        .card-modal-backdrop.is-open .card-modal {
+            transform: translateY(0) rotateX(0deg) scale(1);
+            box-shadow: 0 0 70px rgba(255, 255, 255, 0.18), 0 36px 90px rgba(0, 0, 0, 0.92);
+        }
+
+        .card-modal-backdrop.is-open .card-modal::before {
+            animation: modalFlashSweep 0.75s var(--ease-wow) forwards;
+        }
+
+        @keyframes modalFlashSweep {
+            0% { top: -40%; opacity: 0; }
+            25% { opacity: 1; }
+            100% { top: 140%; opacity: 0; }
+        }
+
+        .modal-close-btn {
+            position: absolute;
+            top: 22px;
+            right: 22px;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(255, 255, 255, 0.07);
+            color: #ffffff;
+            font-size: 19px;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+        }
+
+        .modal-close-btn:hover {
+            background: #ffffff;
+            color: #0d0f12;
+            transform: rotate(90deg);
+        }
+
+        .modal-kicker {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #b8b8be;
+            margin-bottom: 10px;
+        }
+
+        .modal-metric-big {
+            font-family: "Archivo", sans-serif;
+            font-weight: 800;
+            font-size: 62px;
+            line-height: 0.92;
+            letter-spacing: -0.04em;
+            color: #ffffff;
+            margin-bottom: 14px;
+        }
+
+        .modal-title {
+            font-family: "Archivo", sans-serif;
+            font-weight: 700;
+            font-size: 27px;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            margin-bottom: 14px;
+        }
+
+        .modal-desc {
+            font-size: 15px;
+            line-height: 1.55;
+            color: rgba(255, 255, 255, 0.84);
+            margin-bottom: 22px;
+        }
+
+        .modal-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .modal-tags span {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 13px;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ==================== ОСНОВНОЙ САЙТ ==================== -->
+<div id="site-view">
+    <nav class="nav-pill" id="nav-pill">
+        <div class="nav-blob" id="nav-blob"></div>
+        <a href="#hero" class="active">Главная</a>
+        <a href="#cases">Кейсы</a>
+        <a href="#about">Обо мне</a>
+        <a href="#tech">Технологии</a>
+        <a href="#studio-invite">Редактор</a>
+    </nav>
+
+    <a href="https://t.me/rynashko" target="_blank" class="header-contact">Связаться</a>
+
+    <!-- Секция 1: Главная -->
+    <main class="hero-wrapper" id="hero">
+        <div class="stage" id="stage">
+            <div class="hero-photo" id="photo-box">
+                <img id="hero-img" src="rrr.png" alt="Егор Рынашко Видеомонтажёр">
+            </div>
+
+            <h1 class="hero-title">
+                <span class="line"><span>Video</span></span>
+                <span class="line"><span>Editor</span></span>
+            </h1>
+
+            <div class="role-subtitle">
+                Егор Рынашко видеомонтажёр и моушн-дизайнер
+            </div>
+
+            <div class="availability-status">
+                <span></span>Открыт к новым проектам
+            </div>
+
+            <div class="right-doing">
+                <div class="right-doing-inner">
+                    <span class="label">Что делаю</span>
+                    <p>Собираю динамичные Reels, Shorts и ролики для YouTube и брендов, от ритмичной склейки и хуков до финального звука</p>
+                </div>
+            </div>
+
+            <div class="software-logos">
+                <span>PREMIERE PRO</span>
+                <span>AFTER EFFECTS</span>
+                <span>DAVINCI</span>
+                <span>CAPCUT PRO</span>
+            </div>
+        </div>
+    </main>
+
+    <!-- Секция 2: 3D-шар кейсов -->
+    <section class="sphere-section" id="cases">
+        <div class="sphere-bg-watermark" aria-hidden="true">
+            <span>МОИ КЕЙСЫ</span>
+        </div>
+
+        <div class="sphere-stage">
+            <div class="sphere-cloud" id="sphere-cloud"></div>
+        </div>
+
+        <div class="sphere-drag-hint">DRAG TO EXPLORE • CLICK CARD FOR 3D REEL</div>
+    </section>
+
+    <!-- Секция 3: Обо мне -->
+    <section class="about-dark-section" id="about">
+        <div class="about-dark-inner">
+            <div class="about-kicker-row">
+                <span>ОБО МНЕ</span>
+                <span>RYNASHKO / MOTION & EDITING</span>
+            </div>
+
+            <h2 class="about-big-statement">
+                <span class="running-light-text">МОНТАЖ ДЛЯ ТЕХ, КОМУ ВАЖЕН РИТМ, СМЫСЛ И УДЕРЖАНИЕ ЗРИТЕЛЯ</span>
+            </h2>
+
+            <p class="about-compact-subtext">
+                Собираю плотные ролики с цепляющими хуками, графикой и чистым звуком для соцсетей и брендов
+            </p>
+
+            <div class="about-marquee-wrap" aria-hidden="true">
+                <div class="about-marquee-track">
+                    <span class="about-marquee-item running-light-text">ДИНАМИЧНЫЙ МОНТАЖ • САУНД-ДИЗАЙН • ХУКИ И РИТМ • МОУШН-ГРАФИКА •</span>
+                    <span class="about-marquee-item running-light-text">ДИНАМИЧНЫЙ МОНТАЖ • САУНД-ДИЗАЙН • ХУКИ И РИТМ • МОУШН-ГРАФИКА •</span>
+                    <span class="about-marquee-item running-light-text">ДИНАМИЧНЫЙ МОНТАЖ • САУНД-ДИЗАЙН • ХУКИ И РИТМ • МОУШН-ГРАФИКА •</span>
+                    <span class="about-marquee-item running-light-text">ДИНАМИЧНЫЙ МОНТАЖ • САУНД-ДИЗАЙН • ХУКИ И РИТМ • МОУШН-ГРАФИКА •</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Секция 4: Технологии по кругу -->
+    <section class="tech-orbit-section" id="tech">
+        <div class="tech-center-spotlight-beams" aria-hidden="true">
+            <div class="tech-beam-side"></div>
+            <div class="tech-beam-center"></div>
+            <div class="tech-beam-side"></div>
+        </div>
+
+        <div class="tech-stage-floor" aria-hidden="true"></div>
+
+        <div class="tech-orbit-top">
+            <h2 class="tech-orbit-heading">Технологии, которыми я владею</h2>
+            <div class="tech-orbit-controls">
+                <button type="button" class="tech-nav-btn" id="tech-prev-btn" aria-label="Предыдущая технология">←</button>
+                <button type="button" class="tech-nav-btn" id="tech-next-btn" aria-label="Следующая технология">→</button>
+            </div>
+        </div>
+
+        <div class="tech-carousel-stage">
+            <div class="tech-carousel-ring" id="tech-carousel-ring"></div>
+        </div>
+
+        <div class="tech-orbit-bottom">
+            <div class="tech-active-caption" id="tech-active-caption">01 / PREMIERE PRO</div>
+            <div class="tech-orbit-hint">ЛИСТАЙ ПО КРУГУ • НАЖМИ ДЛЯ 3D-КАРТОЧКИ</div>
+        </div>
+    </section>
+
+    <!-- Секция 5: Приглашение перейти на страницу онлайн-редактора -->
+    <section class="studio-invite-section" id="studio-invite">
+        <div class="studio-invite-card">
+            <div class="studio-invite-copy">
+                <span class="studio-invite-badge">WEB STUDIO • FREE ONLINE</span>
+                <h2 class="studio-invite-title">Быстрый монтаж прямо в браузере</h2>
+                <p class="studio-invite-text">
+                    Нужно сделать простой быстрый монтаж, но скачивать сложные программы и разбираться в них времени нет — тогда воспользуйся онлайн сервисом прямо на моем сайте онлайн и совершенно бесплатно.
+                </p>
+            </div>
+
+            <button type="button" class="open-editor-page-btn" id="open-editor-page-btn">
+                Открыть редактор →
+            </button>
+        </div>
+    </section>
+</div>
+
+<!-- ==================== СТРАНИЦА РАБОЧЕГО ПРОСТРАНСТВА РЕДАКТОРА ==================== -->
+<div class="editor-page-view view-hidden" id="editor-page-view">
+    <header class="editor-page-topbar">
+        <div class="editor-page-brand">
+            <button type="button" class="back-to-site-btn" id="back-to-site-btn">← На сайт</button>
+            <h1 class="editor-page-title">Rynashko Studio — Рабочее пространство</h1>
+        </div>
+
+        <div class="studio-upload-group">
+            <label class="file-upload-label" for="video-file-input">
+                + Загрузить видео
+            </label>
+            <input type="file" id="video-file-input" class="file-upload-input" accept="video/*">
+
+            <button type="button" class="studio-btn" id="load-demo-btn">Демо-сцена</button>
+
+            <select id="export-format-select" class="studio-select" style="width:auto; height:38px;" aria-label="Формат экспорта">
+                <option value="mp4">MP4 (.mp4)</option>
+                <option value="webm-vp9">WebM VP9 (.webm)</option>
+                <option value="webm-vp8">WebM VP8 (.webm)</option>
+                <option value="png-frame">PNG Кадр (.png)</option>
+            </select>
+
+            <button type="button" class="studio-btn is-primary" id="export-video-btn">Экспорт</button>
+        </div>
+    </header>
+
+    <div class="studio-workspace">
+        <div class="preview-stage" id="preview-stage">
+            <canvas id="editor-canvas" width="1280" height="720"></canvas>
+            <video id="source-video" playsinline crossorigin="anonymous" style="display:none;"></video>
+
+            <div class="preview-placeholder" id="preview-placeholder">
+                <strong>Рабочая область готова</strong>
+                <span>Загрузи своё видео или нажми «Демо-сцена», чтобы обрезать/растянуть края, настроить титры, звук, переходы и экспортировать файл</span>
+            </div>
+        </div>
+
+        <aside class="inspector-panel">
+            <div class="inspector-row-2">
+                <div class="inspector-block">
+                    <label class="inspector-label" for="font-family-select">Шрифт титра</label>
+                    <select id="font-family-select" class="studio-select">
+                        <option value='"Archivo", sans-serif'>Archivo Bold</option>
+                        <option value='"Inter Tight", sans-serif'>Inter Tight</option>
+                        <option value='"Space Grotesk", sans-serif'>Space Grotesk</option>
+                        <option value='"Syne", sans-serif'>Syne Display</option>
+                        <option value='"JetBrains Mono", monospace'>JetBrains Mono</option>
+                    </select>
+                </div>
+
+                <div class="inspector-block">
+                    <label class="inspector-label" for="title-style-select">Оформление титра</label>
+                    <select id="title-style-select" class="studio-select">
+                        <option value="no-box-shadow">Без подложки (тень)</option>
+                        <option value="no-box-stroke">Без подложки (контур)</option>
+                        <option value="no-box-glow">Без подложки (свечение)</option>
+                        <option value="box-dark">Тёмная плашка</option>
+                        <option value="box-lime">Лаймовая плашка</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="inspector-row-2">
+                <div class="inspector-block">
+                    <label class="inspector-label" for="hook-text-input">Текст титра / хука</label>
+                    <input type="text" id="hook-text-input" class="studio-input" value="ЭТО УДЕРЖИТ ЗРИТЕЛЯ" maxlength="60">
+                </div>
+
+                <div class="inspector-block">
+                    <label class="inspector-label" for="hook-pos-select">Позиция титра</label>
+                    <select id="hook-pos-select" class="studio-select">
+                        <option value="bottom">Снизу по центру</option>
+                        <option value="center">По центру кадра</option>
+                        <option value="top">Сверху по центру</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="inspector-block">
+                <div class="range-row">
+                    <span>Размер титра</span>
+                    <strong id="font-size-val">44px</strong>
+                </div>
+                <input type="range" id="font-size-range" min="22" max="78" step="2" value="44">
+            </div>
+
+            <div class="inspector-block">
+                <span class="inspector-label">Цветовой пресет</span>
+                <div class="preset-pills" id="preset-pills">
+                    <button type="button" class="preset-pill active" data-preset="cinema">Cinema Contrast</button>
+                    <button type="button" class="preset-pill" data-preset="lime">Acid Lime Glow</button>
+                    <button type="button" class="preset-pill" data-preset="cobalt">Cobalt Night</button>
+                    <button type="button" class="preset-pill" data-preset="bw">High-Contrast B&W</button>
+                </div>
+            </div>
+
+            <div class="inspector-block">
+                <div class="inspector-row-2">
+                    <div class="inspector-block">
+                        <label class="inspector-label" for="music-track-select">Музыкальный трек</label>
+                        <select id="music-track-select" class="studio-select">
+                            <option value="none">Без музыки</option>
+                            <option value="lofi">Lo-Fi Beat</option>
+                            <option value="synth">Dark Synth Pulse</option>
+                            <option value="ambient">Ambient Pad</option>
+                        </select>
+                    </div>
+
+                    <div class="inspector-block">
+                        <div class="range-row">
+                            <span>Громкость</span>
+                            <strong id="music-vol-val">35%</strong>
+                        </div>
+                        <input type="range" id="music-vol-range" min="0" max="100" step="5" value="35">
+                    </div>
+                </div>
+
+                <span class="inspector-label">Звуковые эффекты (SFX)</span>
+                <div class="sound-chips">
+                    <button type="button" class="studio-btn" data-sfx="whoosh">♪ Whoosh</button>
+                    <button type="button" class="studio-btn" data-sfx="boom">♪ Impact Boom</button>
+                    <button type="button" class="studio-btn" data-sfx="pop">♪ Pop Click</button>
+                    <button type="button" class="studio-btn" data-sfx="rise">♪ Riser</button>
+                </div>
+            </div>
+
+            <div class="inspector-block">
+                <div class="inspector-row-2">
+                    <div class="inspector-block">
+                        <label class="inspector-label" for="transition-type-select">Переход</label>
+                        <select id="transition-type-select" class="studio-select">
+                            <option value="flash">Flash White</option>
+                            <option value="zoom">Zoom Punch</option>
+                            <option value="wipe">Slide Wipe</option>
+                            <option value="glitch">Glitch Cut</option>
+                        </select>
+                    </div>
+
+                    <div class="inspector-block">
+                        <span class="inspector-label">Запуск перехода</span>
+                        <button type="button" class="studio-btn" id="trigger-transition-btn">⚡ Триггер перехода</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="inspector-row-2">
+                <div class="inspector-block">
+                    <div class="range-row">
+                        <span>Скорость</span>
+                        <strong id="speed-val">1.0x</strong>
+                    </div>
+                    <input type="range" id="speed-range" min="0.5" max="2" step="0.1" value="1">
+                </div>
+
+                <div class="inspector-block">
+                    <div class="range-row">
+                        <span>Яркость</span>
+                        <strong id="bright-val">100%</strong>
+                    </div>
+                    <input type="range" id="bright-range" min="60" max="140" step="2" value="100">
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="timeline-bar">
+        <div class="timeline-top-controls">
+            <div class="transport-group">
+                <button type="button" class="studio-btn" id="play-pause-btn">▶ Play</button>
+                <button type="button" class="studio-btn" id="set-in-btn">[ Обрезать In</button>
+                <button type="button" class="studio-btn" id="set-out-btn">Обрезать Out ]</button>
+                <button type="button" class="studio-btn" id="restore-full-btn">↺ Вернуть весь клип</button>
+            </div>
+
+            <div class="timecode-readout" id="timecode-readout">00:00.0 / 00:08.0 • IN 0.0s — OUT 8.0s</div>
+        </div>
+
+        <div class="trim-stretch-controls">
+            <div class="inspector-block">
+                <div class="range-row">
+                    <span>Левый край (растянуть / вернуть начало)</span>
+                    <strong id="trim-in-label">0.0s</strong>
+                </div>
+                <input type="range" id="trim-in-range" min="0" max="8" step="0.1" value="0">
+            </div>
+
+            <div class="inspector-block">
+                <div class="range-row">
+                    <span>Правый край (растянуть / вернуть конец)</span>
+                    <strong id="trim-out-label">8.0s</strong>
+                </div>
+                <input type="range" id="trim-out-range" min="0.2" max="8" step="0.1" value="8">
+            </div>
+        </div>
+
+        <div class="trim-scrubber-wrap">
+            <div class="trim-active-region" id="trim-active-region"></div>
+            <input type="range" id="scrubber-input" class="scrubber-input" min="0" max="8" step="0.05" value="0">
+        </div>
+
+        <div class="export-status-note" id="export-status-note">
+            Форматы экспорта: MP4 (если поддерживается кодек браузера, иначе fallback в контейнер потока), WebM VP9/VP8 и PNG-кадр.
+        </div>
+    </div>
+</div>
+
+<!-- Фееричное 3D-модальное окно при клике на карточку -->
+<div class="card-modal-backdrop" id="card-modal-backdrop" aria-hidden="true">
+    <div class="card-modal" role="dialog" aria-modal="true">
+        <button type="button" class="modal-close-btn" id="modal-close-btn" aria-label="Закрыть">×</button>
+        <span class="modal-kicker" id="modal-kicker">01 / КЕЙС</span>
+        <div class="modal-metric-big" id="modal-metric">1M+</div>
+        <h3 class="modal-title" id="modal-title">Миллионные просмотры в Reels</h3>
+        <p class="modal-desc" id="modal-desc"></p>
+        <div class="modal-tags" id="modal-tags"></div>
+    </div>
+</div>
+
+<script>
+    // Переключение между страницей сайта и страницей рабочего пространства редактора
+    const siteView = document.getElementById('site-view');
+    const editorPageView = document.getElementById('editor-page-view');
+    const openEditorPageBtn = document.getElementById('open-editor-page-btn');
+    const backToSiteBtn = document.getElementById('back-to-site-btn');
+
+    function openEditorWorkspace() {
+        siteView.classList.add('view-hidden');
+        editorPageView.classList.remove('view-hidden');
+        window.scrollTo(0, 0);
+        if (window.location.hash !== '#editor-page') {
+            history.pushState({ view: 'editor' }, '', '#editor-page');
+        }
+    }
+
+    function returnToMainSite() {
+        editorPageView.classList.add('view-hidden');
+        siteView.classList.remove('view-hidden');
+        updateStageScale();
+        const current = document.querySelector('#nav-pill a.active');
+        if (current) moveBlob(current);
+        if (window.location.hash === '#editor-page') {
+            history.pushState({ view: 'site' }, '', '#studio-invite');
+        }
+        document.getElementById('studio-invite').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    openEditorPageBtn.addEventListener('click', openEditorWorkspace);
+    backToSiteBtn.addEventListener('click', returnToMainSite);
+
+    window.addEventListener('popstate', () => {
+        if (window.location.hash === '#editor-page') {
+            siteView.classList.add('view-hidden');
+            editorPageView.classList.remove('view-hidden');
+        } else {
+            editorPageView.classList.add('view-hidden');
+            siteView.classList.remove('view-hidden');
+        }
+    });
+
+    if (window.location.hash === '#editor-page') {
+        siteView.classList.add('view-hidden');
+        editorPageView.classList.remove('view-hidden');
+    }
+
+    // 1. Масштабирование главного экрана
+    function updateStageScale() {
+        if (window.innerWidth > 760) {
+            document.documentElement.style.setProperty('--scale', window.innerWidth / 1440);
+        } else {
+            document.documentElement.style.setProperty('--scale', 1);
+        }
+    }
+    window.addEventListener('resize', updateStageScale);
+    updateStageScale();
+
+    // 2. Плавный индикатор навигации + отслеживание разделов
+    const navPill = document.getElementById('nav-pill');
+    const navBlob = document.getElementById('nav-blob');
+    const navLinks = Array.from(navPill.querySelectorAll('a'));
+
+    function moveBlob(activeLink) {
+        if (!activeLink) return;
+        navBlob.style.width = activeLink.offsetWidth + 'px';
+        navBlob.style.transform = `translateX(${activeLink.offsetLeft - 4}px)`;
+    }
+
+    function setActiveLink(targetLink) {
+        navLinks.forEach(l => l.classList.remove('active'));
+        targetLink.classList.add('active');
+        moveBlob(targetLink);
+    }
+
+    window.addEventListener('load', () => {
+        const current = navPill.querySelector('a.active');
+        if (current) moveBlob(current);
+    });
+
+    window.addEventListener('resize', () => {
+        const current = navPill.querySelector('a.active');
+        if (current) moveBlob(current);
+    });
+
+    navLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            const targetId = link.getAttribute('href');
+            setActiveLink(link);
+            if (targetId && targetId.startsWith('#')) {
+                const targetEl = document.querySelector(targetId);
+                if (targetEl) {
+                    e.preventDefault();
+                    targetEl.scrollIntoView({ behavior: 'smooth' });
+                }
+            }
+        });
+    });
+
+    const casesSection = document.getElementById('cases');
+    const aboutSection = document.getElementById('about');
+    const techSection = document.getElementById('tech');
+    const inviteSection = document.getElementById('studio-invite');
+
+    window.addEventListener('scroll', () => {
+        if (siteView.classList.contains('view-hidden')) return;
+        const vh = window.innerHeight;
+        if (inviteSection.getBoundingClientRect().top <= vh * 0.45) {
+            if (!navLinks[4].classList.contains('active')) setActiveLink(navLinks[4]);
+        } else if (techSection.getBoundingClientRect().top <= vh * 0.38) {
+            if (!navLinks[3].classList.contains('active')) setActiveLink(navLinks[3]);
+        } else if (aboutSection.getBoundingClientRect().top <= vh * 0.4) {
+            if (!navLinks[2].classList.contains('active')) setActiveLink(navLinks[2]);
+        } else if (casesSection.getBoundingClientRect().top <= vh * 0.45) {
+            if (!navLinks[1].classList.contains('active')) setActiveLink(navLinks[1]);
+        } else {
+            if (!navLinks[0].classList.contains('active')) setActiveLink(navLinks[0]);
+        }
+    }, { passive: true });
+
+    // 3. Параллакс фото
+    const heroImg = document.getElementById('hero-img');
+    window.addEventListener('mousemove', (e) => {
+        if (window.innerWidth <= 760 || siteView.classList.contains('view-hidden')) return;
+        const x = (e.clientX / window.innerWidth - 0.5) * -14;
+        const y = (e.clientY / window.innerHeight - 0.5) * -8;
+        heroImg.style.transform = `scale(1.03) translate(${x}px, ${y}px)`;
+    });
+
+    // 4. Фееричное 3D-модальное окно
+    const modalBackdrop = document.getElementById('card-modal-backdrop');
+    const modalCloseBtn = document.getElementById('modal-close-btn');
+    const modalKicker = document.getElementById('modal-kicker');
+    const modalMetric = document.getElementById('modal-metric');
+    const modalTitle = document.getElementById('modal-title');
+    const modalDesc = document.getElementById('modal-desc');
+    const modalTags = document.getElementById('modal-tags');
+
+    function openCardModal(data) {
+        modalKicker.textContent = `${data.num} / ${data.tag}`;
+        modalMetric.textContent = data.metric;
+        modalTitle.textContent = data.title;
+        modalDesc.textContent = data.desc;
+        modalTags.innerHTML = data.tools.map(t => `<span>${t}</span>`).join('');
+        modalBackdrop.classList.add('is-open');
+        modalBackdrop.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeCardModal() {
+        modalBackdrop.classList.remove('is-open');
+        modalBackdrop.setAttribute('aria-hidden', 'true');
+    }
+
+    modalCloseBtn.addEventListener('click', closeCardModal);
+    modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) closeCardModal();
+    });
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeCardModal();
+    });
+
+    // 5. 3D-шар кейсов
+    const sphereCardsData = [
+        { num: '01', tag: 'Reels & Shorts', metric: '1M+', title: 'Миллионные просмотры в Reels', theme: 'theme-lime', desc: 'Серия вертикальных роликов с динамичным ритмом, сильным хуком и плотным саунд-дизайном.', tools: ['Premiere Pro', 'Sound Design', 'Viral Pacing'] },
+        { num: '02', tag: 'Retention', metric: '94%', title: 'Высокая досматриваемость', theme: 'theme-cobalt', desc: 'Плотный монтаж, смена кадров и акцентная анимация, удерживающая внимание на протяжении всего видео.', tools: ['After Effects', 'Retention', 'Motion'] },
+        { num: '03', tag: 'Production', metric: '120+', title: 'Реализованных проектов', theme: 'theme-orange', desc: 'Более 120 монтажных задач для блогеров, экспертов, онлайн-школ и брендов.', tools: ['YouTube', 'Shorts', 'Commercial'] },
+        { num: '04', tag: 'Speed', metric: '24H', title: 'Быстрая сборка под дедлайн', theme: 'theme-violet', desc: 'Собранный пайплайн с готовыми пресетами анимации и цветокоррекции для оперативной сдачи.', tools: ['DaVinci Color', 'Presets', 'Fast Cut'] },
+        { num: '05', tag: 'Motion', metric: 'AE', title: 'Моушн-графика и трекинг', theme: 'theme-light', desc: '3D-трекинг, плавная анимация графики, титров и визуальных акцентов в кадре.', tools: ['After Effects', '3D Tracker', 'Typography'] },
+        { num: '06', tag: 'Sound', metric: 'SFX', title: 'Саунд-дизайн и сведение', theme: 'theme-dark', desc: 'Чистый голос, шумы, переходы и выверенный звуковой баланс для живого ощущения кадра.', tools: ['Audio Mixing', 'SFX', 'Voice Clarity'] },
+        { num: '07', tag: 'Color', metric: 'LOG', title: 'Цветокоррекция и стиль', theme: 'theme-lime', desc: 'Работа с S-Log / D-Log, точный тон кожи, контраст и фирменный цвет под задачу проекта.', tools: ['DaVinci Resolve', 'Color Grading', 'LUTs'] },
+        { num: '08', tag: 'Formats', metric: '4K', title: 'Адаптация под площадки', theme: 'theme-cobalt', desc: 'Мастер-версии под YouTube, вертикальные форматы 9:16 с учётом безопасных зон.', tools: ['4K 60FPS', 'Safe Zones', 'Multi-format'] }
+    ];
+
+    const sphereSection = document.getElementById('cases');
+    const sphereCloud = document.getElementById('sphere-cloud');
+    const sphereNodes = [];
+
+    sphereCardsData.forEach((data, i) => {
+        const phi = Math.acos(1 - (2 * (i + 0.5)) / sphereCardsData.length);
+        const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+
+        const el = document.createElement('div');
+        el.className = `sphere-card ${data.theme}`;
+        el.innerHTML = `
+            <div class="sc-top"><span>${data.num}</span><span>${data.tag}</span></div>
+            <div class="sc-metric">${data.metric}</div>
+            <div class="sc-title">${data.title}</div>
+        `;
+
+        const node = {
+            el,
+            data,
+            x: Math.sin(phi) * Math.cos(theta),
+            y: Math.cos(phi),
+            z: Math.sin(phi) * Math.sin(theta),
+            hovered: false,
+            hoverScale: 1
+        };
+
+        el.addEventListener('mouseenter', () => { node.hovered = true; el.classList.add('is-hovered'); });
+        el.addEventListener('mouseleave', () => { node.hovered = false; el.classList.remove('is-hovered'); });
+        el.addEventListener('click', (e) => {
+            if (sphereDragDist > 6) return;
+            e.stopPropagation();
+            openCardModal(data);
+        });
+
+        sphereCloud.appendChild(el);
+        sphereNodes.push(node);
+    });
+
+    let rotX = -0.18, rotY = 0.4, velX = 0, velY = 0.0032;
+    let isSphereDragging = false, sphereLastX = 0, sphereLastY = 0, sphereDragDist = 0;
+
+    sphereSection.addEventListener('pointerdown', (e) => {
+        if (modalBackdrop.classList.contains('is-open')) return;
+        isSphereDragging = true;
+        sphereDragDist = 0;
+        sphereLastX = e.clientX;
+        sphereLastY = e.clientY;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+        if (!isSphereDragging) return;
+        const dx = e.clientX - sphereLastX;
+        const dy = e.clientY - sphereLastY;
+        sphereDragDist += Math.hypot(dx, dy);
+        sphereLastX = e.clientX;
+        sphereLastY = e.clientY;
+        velY = dx * 0.0055;
+        velX = -dy * 0.0055;
+        rotY += velY;
+        rotX += velX;
+    });
+
+    window.addEventListener('pointerup', () => { isSphereDragging = false; });
+
+    function animateSphere() {
+        const anyHovered = sphereNodes.some(n => n.hovered);
+        if (!isSphereDragging && !modalBackdrop.classList.contains('is-open')) {
+            if (anyHovered) { velX *= 0.85; velY *= 0.85; }
+            else { velX *= 0.94; velY = velY * 0.94 + 0.0028 * 0.06; }
+            rotX += velX;
+            rotY += velY;
+        }
+
+        const radius = window.innerWidth < 760 ? 155 : Math.min(265, window.innerWidth * 0.19);
+        const perspective = 950;
+        const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+        const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+
+        sphereNodes.forEach(node => {
+            const x1 = node.x * cosY - node.z * sinY;
+            const z1 = node.z * cosY + node.x * sinY;
+            const y2 = node.y * cosX - z1 * sinX;
+            const z2 = z1 * cosX + node.y * sinX;
+            const depth = (z2 + 1) / 2;
+            const perspectiveFactor = perspective / (perspective - z2 * radius);
+            const baseScale = (0.58 + depth * 0.52) * perspectiveFactor;
+            node.hoverScale += ((node.hovered ? 1.38 : 1) - node.hoverScale) * 0.16;
+            const finalScale = baseScale * node.hoverScale;
+            const screenX = x1 * radius * perspectiveFactor;
+            const screenY = y2 * radius * perspectiveFactor;
+            node.el.style.transform = `translate3d(${screenX}px, ${screenY}px, 0) translate(-50%, -50%) scale(${finalScale})`;
+            node.el.style.opacity = (node.hovered ? 1 : (0.28 + depth * 0.72)).toFixed(3);
+            node.el.style.zIndex = node.hovered ? 9999 : Math.round(depth * 1000);
+        });
+
+        requestAnimationFrame(animateSphere);
+    }
+    animateSphere();
+
+    // 6. Круговая карусель технологий
+    const techItemsData = [
+        { num: '01', tag: 'Монтаж', metric: 'PR', title: 'Adobe Premiere Pro', shortDesc: 'Ритмичная сборка, склейки и спид-рампинг', desc: 'Основной инструмент для быстрой сборки на таймлайне, работы с многокамерными планами и вывода роликов под любые площадки.', tools: ['Premiere Pro', 'Speed Ramp', 'Timeline'] },
+        { num: '02', tag: 'Моушн', metric: 'AE', title: 'Adobe After Effects', shortDesc: 'Моушн-графика, 3D-трекинг и эффекты', desc: 'Кинетическая типографика, трекинг камеры и объектов, графические вставки и визуальные переходы.', tools: ['After Effects', '3D Tracker', 'Motion Design'] },
+        { num: '03', tag: 'Цвет', metric: 'DR', title: 'DaVinci Resolve', shortDesc: 'Цветокоррекция и работа с логами', desc: 'Настройка цвета, контраста, баланса кожи и единого визуального характера роликов.', tools: ['DaVinci Resolve', 'Color Grading', 'LOG'] },
+        { num: '04', tag: 'Short-form', metric: 'CC', title: 'CapCut Pro', shortDesc: 'Оперативный вертикальный монтаж', desc: 'Быстрая сборка Reels и Shorts с акцентом на динамичный темп и подачу.', tools: ['CapCut Pro', 'Reels & Shorts', 'Pacing'] },
+        { num: '05', tag: 'Звук', metric: 'SFX', title: 'Саунд-дизайн и сведение', shortDesc: 'Чистый голос, шумы и объёмный звук', desc: 'Работа с голосом, звуковыми эффектами и переходами для плотной звуковой картины.', tools: ['Sound Design', 'SFX', 'Audio'] },
+        { num: '06', tag: 'Композитинг', metric: '3D', title: 'Трекинг и маски', shortDesc: 'Привязка графики и слоистый монтаж', desc: 'Точная привязка элементов к движению, маски и плавный композитинг сцен.', tools: ['Tracking', 'Masks', 'Compositing'] }
+    ];
+
+    const techCarouselRing = document.getElementById('tech-carousel-ring');
+    const techOrbitSection = document.getElementById('tech');
+    const techPrevBtn = document.getElementById('tech-prev-btn');
+    const techNextBtn = document.getElementById('tech-next-btn');
+    const techActiveCaption = document.getElementById('tech-active-caption');
+
+    const orbitNodes = [];
+    const orbitCount = techItemsData.length;
+    const angleStep = (Math.PI * 2) / orbitCount;
+
+    techItemsData.forEach((item, idx) => {
+        const el = document.createElement('div');
+        el.className = 'tech-orbit-item';
+        el.innerHTML = `
+            <div class="toi-header"><span>${item.num}</span><span>${item.tag}</span></div>
+            <div class="toi-badge">${item.metric}</div>
+            <div>
+                <div class="toi-title">${item.title}</div>
+                <p class="toi-desc">${item.shortDesc}</p>
+            </div>
+        `;
+        el.addEventListener('click', () => {
+            if (orbitDragDist > 6) return;
+            const diff = normalizeAngle(idx * angleStep + orbitAngle);
+            if (Math.abs(diff) < 0.25) openCardModal(item);
+            else targetOrbitAngle = -idx * angleStep;
+        });
+        techCarouselRing.appendChild(el);
+        orbitNodes.push({ el, item, baseAngle: idx * angleStep });
+    });
+
+    function normalizeAngle(a) {
+        let res = a % (Math.PI * 2);
+        if (res > Math.PI) res -= Math.PI * 2;
+        if (res < -Math.PI) res += Math.PI * 2;
+        return res;
+    }
+
+    let orbitAngle = 0, targetOrbitAngle = 0;
+    let isOrbitDragging = false, orbitLastX = 0, orbitDragDist = 0;
+
+    techOrbitSection.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.tech-nav-btn') || modalBackdrop.classList.contains('is-open')) return;
+        isOrbitDragging = true;
+        orbitDragDist = 0;
+        orbitLastX = e.clientX;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+        if (!isOrbitDragging) return;
+        const dx = e.clientX - orbitLastX;
+        orbitDragDist += Math.abs(dx);
+        orbitLastX = e.clientX;
+        targetOrbitAngle += dx * 0.0085;
+    });
+
+    window.addEventListener('pointerup', () => { isOrbitDragging = false; });
+    techPrevBtn.addEventListener('click', () => { targetOrbitAngle += angleStep; });
+    techNextBtn.addEventListener('click', () => { targetOrbitAngle -= angleStep; });
+
+    function animateTechOrbit() {
+        orbitAngle += (targetOrbitAngle - orbitAngle) * 0.12;
+        const radiusX = window.innerWidth < 760 ? 155 : Math.min(430, window.innerWidth * 0.3);
+
+        let closestNode = orbitNodes[0];
+        let maxFrontScore = -Infinity;
+
+        orbitNodes.forEach(node => {
+            const theta = node.baseAngle + orbitAngle;
+            const sinT = Math.sin(theta);
+            const cosT = Math.cos(theta);
+            const x = sinT * radiusX;
+            const y = (1 - cosT) * 26;
+            const depthFactor = (cosT + 1) / 2;
+            const scale = 0.62 + depthFactor * 0.48;
+
+            if (cosT > maxFrontScore) {
+                maxFrontScore = cosT;
+                closestNode = node;
+            }
+
+            node.el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) scale(${scale.toFixed(3)})`;
+            node.el.style.opacity = (0.24 + depthFactor * 0.76).toFixed(3);
+            node.el.style.zIndex = Math.round(depthFactor * 100);
+        });
+
+        orbitNodes.forEach(node => {
+            node.el.classList.toggle('is-center', node === closestNode && maxFrontScore > 0.78);
+        });
+
+        if (closestNode) {
+            techActiveCaption.textContent = `${closestNode.item.num} / ${closestNode.item.title.toUpperCase()}`;
+        }
+
+        requestAnimationFrame(animateTechOrbit);
+    }
+    animateTechOrbit();
+
+    // 7. Рабочее пространство редактора с выбором популярных форматов экспорта
+    const fileInput = document.getElementById('video-file-input');
+    const loadDemoBtn = document.getElementById('load-demo-btn');
+    const playPauseBtn = document.getElementById('play-pause-btn');
+    const setInBtn = document.getElementById('set-in-btn');
+    const setOutBtn = document.getElementById('set-out-btn');
+    const restoreFullBtn = document.getElementById('restore-full-btn');
+    const exportFormatSelect = document.getElementById('export-format-select');
+    const exportVideoBtn = document.getElementById('export-video-btn');
+
+    const trimInRange = document.getElementById('trim-in-range');
+    const trimOutRange = document.getElementById('trim-out-range');
+    const trimInLabel = document.getElementById('trim-in-label');
+    const trimOutLabel = document.getElementById('trim-out-label');
+    const scrubberInput = document.getElementById('scrubber-input');
+    const trimActiveRegion = document.getElementById('trim-active-region');
+    const timecodeReadout = document.getElementById('timecode-readout');
+    const exportStatusNote = document.getElementById('export-status-note');
+    const previewPlaceholder = document.getElementById('preview-placeholder');
+
+    const fontFamilySelect = document.getElementById('font-family-select');
+    const titleStyleSelect = document.getElementById('title-style-select');
+    const hookTextInput = document.getElementById('hook-text-input');
+    const hookPosSelect = document.getElementById('hook-pos-select');
+    const fontSizeRange = document.getElementById('font-size-range');
+    const fontSizeVal = document.getElementById('font-size-val');
+
+    const musicTrackSelect = document.getElementById('music-track-select');
+    const musicVolRange = document.getElementById('music-vol-range');
+    const musicVolVal = document.getElementById('music-vol-val');
+    const sfxButtons = Array.from(document.querySelectorAll('[data-sfx]'));
+
+    const transitionTypeSelect = document.getElementById('transition-type-select');
+    const triggerTransitionBtn = document.getElementById('trigger-transition-btn');
+
+    const speedRange = document.getElementById('speed-range');
+    const speedVal = document.getElementById('speed-val');
+    const brightRange = document.getElementById('bright-range');
+    const brightVal = document.getElementById('bright-val');
+    const presetPills = Array.from(document.querySelectorAll('.preset-pill'));
+
+    const sourceVideo = document.getElementById('source-video');
+    const canvas = document.getElementById('editor-canvas');
+    const ctx = canvas.getContext('2d');
+
+    let isDemoMode = false;
+    let demoPlaying = false;
+    let demoTime = 0;
+    const demoDuration = 8.0;
+
+    let trimIn = 0;
+    let trimOut = 8.0;
+    let activePreset = 'cinema';
+    let transitionStartPerf = -10;
+    let activeTransitionKind = 'flash';
+
+    let audioCtx = null;
+    let musicGain = null;
+    let musicTimerId = null;
+
+    function ensureAudioContext() {
+        if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (AudioContextClass) {
+                audioCtx = new AudioContextClass();
+                musicGain = audioCtx.createGain();
+                musicGain.gain.value = (parseInt(musicVolRange.value, 10) / 100) * 0.28;
+                musicGain.connect(audioCtx.destination);
+            }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+        }
+    }
+
+    function playSfx(kind) {
+        ensureAudioContext();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+
+        if (kind === 'whoosh') {
+            const bufferSize = audioCtx.sampleRate * 0.35;
+            const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+            const src = audioCtx.createBufferSource();
+            src.buffer = noiseBuffer;
+
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(220, now);
+            filter.frequency.exponentialRampToValueAtTime(1800, now + 0.17);
+            filter.frequency.exponentialRampToValueAtTime(260, now + 0.35);
+            filter.Q.value = 1.8;
+
+            const gain = audioCtx.createGain();
+            gain.gain.setValueAtTime(0.01, now);
+            gain.gain.linearRampToValueAtTime(0.45, now + 0.14);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+
+            src.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+            src.start(now);
+            src.stop(now + 0.36);
+        } else if (kind === 'boom') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(140, now);
+            osc.frequency.exponentialRampToValueAtTime(34, now + 0.45);
+            gain.gain.setValueAtTime(0.6, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.5);
+        } else if (kind === 'pop') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(420, now);
+            osc.frequency.exponentialRampToValueAtTime(920, now + 0.08);
+            gain.gain.setValueAtTime(0.35, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.1);
+        } else if (kind === 'rise') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(110, now);
+            osc.frequency.exponentialRampToValueAtTime(660, now + 0.55);
+
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(300, now);
+            filter.frequency.linearRampToValueAtTime(2400, now + 0.55);
+
+            gain.gain.setValueAtTime(0.02, now);
+            gain.gain.linearRampToValueAtTime(0.26, now + 0.48);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.6);
+        }
+    }
+
+    function stopMusicLoop() {
+        if (musicTimerId) {
+            clearInterval(musicTimerId);
+            musicTimerId = null;
+        }
+    }
+
+    function startMusicLoop() {
+        stopMusicLoop();
+        const track = musicTrackSelect.value;
+        if (track === 'none') return;
+        ensureAudioContext();
+        if (!audioCtx || !musicGain) return;
+
+        let stepIdx = 0;
+        const notes = track === 'lofi'
+            ? [220, 261.63, 329.63, 293.66]
+            : track === 'synth'
+                ? [110, 110, 146.83, 164.81]
+                : [196, 246.94, 293.66, 392.0];
+
+        const intervalMs = track === 'lofi' ? 420 : track === 'synth' ? 280 : 650;
+
+        musicTimerId = setInterval(() => {
+            if (!audioCtx || !musicGain) return;
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const noteGain = audioCtx.createGain();
+            osc.type = track === 'synth' ? 'sawtooth' : track === 'lofi' ? 'triangle' : 'sine';
+            osc.frequency.setValueAtTime(notes[stepIdx % notes.length], now);
+
+            noteGain.gain.setValueAtTime(0.001, now);
+            noteGain.gain.linearRampToValueAtTime(0.55, now + 0.04);
+            noteGain.gain.exponentialRampToValueAtTime(0.001, now + (intervalMs / 1000) * 0.9);
+
+            osc.connect(noteGain);
+            noteGain.connect(musicGain);
+            osc.start(now);
+            osc.stop(now + intervalMs / 1000);
+            stepIdx++;
+        }, intervalMs);
+    }
+
+    musicTrackSelect.addEventListener('change', () => {
+        if (musicTrackSelect.value === 'none') stopMusicLoop();
+        else startMusicLoop();
+    });
+
+    musicVolRange.addEventListener('input', () => {
+        musicVolVal.textContent = `${musicVolRange.value}%`;
+        if (musicGain && audioCtx) {
+            musicGain.gain.setTargetAtTime((parseInt(musicVolRange.value, 10) / 100) * 0.28, audioCtx.currentTime, 0.04);
+        }
+    });
+
+    sfxButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const kind = btn.dataset.sfx;
+            playSfx(kind);
+            exportStatusNote.textContent = `Проигран эффект: ${kind.toUpperCase()}`;
+        });
+    });
+
+    triggerTransitionBtn.addEventListener('click', () => {
+        activeTransitionKind = transitionTypeSelect.value;
+        transitionStartPerf = performance.now();
+        playSfx('whoosh');
+        exportStatusNote.textContent = `Запущен переход: ${activeTransitionKind.toUpperCase()}`;
+    });
+
+    function formatTime(sec) {
+        const s = Math.max(0, sec || 0);
+        const mins = Math.floor(s / 60);
+        const rem = (s % 60).toFixed(1).padStart(4, '0');
+        return `${String(mins).padStart(2, '0')}:${rem}`;
+    }
+
+    function getDuration() {
+        if (isDemoMode) return demoDuration;
+        return Number.isFinite(sourceVideo.duration) && sourceVideo.duration > 0 ? sourceVideo.duration : demoDuration;
+    }
+
+    function getCurrentTime() {
+        return isDemoMode ? demoTime : (sourceVideo.src ? (sourceVideo.currentTime || 0) : demoTime);
+    }
+
+    function syncTrimBoundsUI() {
+        const dur = Math.max(0.5, getDuration());
+        trimIn = Math.max(0, Math.min(trimIn, dur - 0.2));
+        trimOut = Math.max(trimIn + 0.2, Math.min(trimOut, dur));
+
+        trimInRange.max = dur.toFixed(1);
+        trimOutRange.max = dur.toFixed(1);
+        scrubberInput.max = dur.toFixed(2);
+
+        trimInRange.value = trimIn.toFixed(1);
+        trimOutRange.value = trimOut.toFixed(1);
+        trimInLabel.textContent = `${trimIn.toFixed(1)}s`;
+        trimOutLabel.textContent = `${trimOut.toFixed(1)}s`;
+
+        const leftPct = (trimIn / dur) * 100;
+        const widthPct = Math.max(2, ((trimOut - trimIn) / dur) * 100);
+        trimActiveRegion.style.left = `${leftPct}%`;
+        trimActiveRegion.style.width = `${widthPct}%`;
+
+        const cur = getCurrentTime();
+        scrubberInput.value = cur.toFixed(2);
+        timecodeReadout.textContent = `${formatTime(cur)} / ${formatTime(dur)} • IN ${trimIn.toFixed(1)}s — OUT ${trimOut.toFixed(1)}s`;
+    }
+
+    trimInRange.addEventListener('input', () => {
+        trimIn = parseFloat(trimInRange.value);
+        if (trimIn >= trimOut - 0.2) trimIn = trimOut - 0.2;
+        if (getCurrentTime() < trimIn) {
+            if (isDemoMode || !sourceVideo.src) demoTime = trimIn;
+            else sourceVideo.currentTime = trimIn;
+        }
+        syncTrimBoundsUI();
+    });
+
+    trimOutRange.addEventListener('input', () => {
+        trimOut = parseFloat(trimOutRange.value);
+        if (trimOut <= trimIn + 0.2) trimOut = trimIn + 0.2;
+        if (getCurrentTime() > trimOut) {
+            if (isDemoMode || !sourceVideo.src) demoTime = trimOut;
+            else sourceVideo.currentTime = trimOut;
+        }
+        syncTrimBoundsUI();
+    });
+
+    setInBtn.addEventListener('click', () => {
+        trimIn = getCurrentTime();
+        syncTrimBoundsUI();
+        exportStatusNote.textContent = `Левый край обрезан до ${trimIn.toFixed(1)}s — потяни левый ползунок назад, чтобы вернуть начало.`;
+    });
+
+    setOutBtn.addEventListener('click', () => {
+        trimOut = getCurrentTime();
+        syncTrimBoundsUI();
+        exportStatusNote.textContent = `Правый край обрезан до ${trimOut.toFixed(1)}s — потяни правый ползунок вправо, чтобы вернуть конец.`;
+    });
+
+    restoreFullBtn.addEventListener('click', () => {
+        trimIn = 0;
+        trimOut = getDuration();
+        syncTrimBoundsUI();
+        exportStatusNote.textContent = 'Возвращены полные границы исходного ролика.';
+    });
+
+    fontSizeRange.addEventListener('input', () => {
+        fontSizeVal.textContent = `${fontSizeRange.value}px`;
+    });
+
+    presetPills.forEach(btn => {
+        btn.addEventListener('click', () => {
+            presetPills.forEach(p => p.classList.remove('active'));
+            btn.classList.add('active');
+            activePreset = btn.dataset.preset;
+        });
+    });
+
+    speedRange.addEventListener('input', () => {
+        const v = parseFloat(speedRange.value);
+        speedVal.textContent = `${v.toFixed(1)}x`;
+        if (!isDemoMode && sourceVideo.src) sourceVideo.playbackRate = v;
+    });
+
+    brightRange.addEventListener('input', () => {
+        brightVal.textContent = `${brightRange.value}%`;
+    });
+
+    fileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        isDemoMode = false;
+        demoPlaying = false;
+        sourceVideo.src = url;
+        sourceVideo.playbackRate = parseFloat(speedRange.value);
+        previewPlaceholder.classList.add('is-hidden');
+        sourceVideo.play().then(() => {
+            playPauseBtn.textContent = '❚❚ Pause';
+        }).catch(() => {});
+        if (musicTrackSelect.value !== 'none') startMusicLoop();
+        exportStatusNote.textContent = `Загружен файл: ${file.name}`;
+    });
+
+    sourceVideo.addEventListener('loadedmetadata', () => {
+        trimIn = 0;
+        trimOut = sourceVideo.duration || demoDuration;
+        syncTrimBoundsUI();
+    });
+
+    loadDemoBtn.addEventListener('click', () => {
+        isDemoMode = true;
+        demoPlaying = true;
+        demoTime = trimIn;
+        previewPlaceholder.classList.add('is-hidden');
+        playPauseBtn.textContent = '❚❚ Pause';
+        if (musicTrackSelect.value !== 'none') startMusicLoop();
+        exportStatusNote.textContent = 'Запущена демо-сцена.';
+    });
+
+    playPauseBtn.addEventListener('click', () => {
+        ensureAudioContext();
+        if (!isDemoMode && !sourceVideo.src) {
+            isDemoMode = true;
+            demoPlaying = true;
+            previewPlaceholder.classList.add('is-hidden');
+            playPauseBtn.textContent = '❚❚ Pause';
+            if (musicTrackSelect.value !== 'none') startMusicLoop();
+            return;
+        }
+
+        if (isDemoMode) {
+            demoPlaying = !demoPlaying;
+            playPauseBtn.textContent = demoPlaying ? '❚❚ Pause' : '▶ Play';
+            if (demoPlaying && musicTrackSelect.value !== 'none') startMusicLoop();
+            else if (!demoPlaying) stopMusicLoop();
+        } else {
+            if (sourceVideo.paused) {
+                sourceVideo.play();
+                playPauseBtn.textContent = '❚❚ Pause';
+                if (musicTrackSelect.value !== 'none') startMusicLoop();
+            } else {
+                sourceVideo.pause();
+                playPauseBtn.textContent = '▶ Play';
+                stopMusicLoop();
+            }
+        }
+    });
+
+    scrubberInput.addEventListener('input', () => {
+        const t = parseFloat(scrubberInput.value);
+        if (isDemoMode || !sourceVideo.src) {
+            demoTime = t;
+        } else {
+            sourceVideo.currentTime = t;
+        }
+        syncTrimBoundsUI();
+    });
+
+    function applyColorFilterString() {
+        const b = parseInt(brightRange.value, 10) / 100;
+        switch (activePreset) {
+            case 'lime':
+                return `brightness(${(b * 1.05).toFixed(2)}) contrast(1.2) saturate(1.45) hue-rotate(14deg)`;
+            case 'cobalt':
+                return `brightness(${(b * 0.96).toFixed(2)}) contrast(1.18) saturate(1.3) hue-rotate(195deg)`;
+            case 'bw':
+                return `brightness(${b.toFixed(2)}) contrast(1.38) grayscale(1)`;
+            case 'cinema':
+            default:
+                return `brightness(${b.toFixed(2)}) contrast(1.16) saturate(1.15)`;
+        }
+    }
+
+    function drawTitleOverlay(w, h) {
+        const hookText = (hookTextInput.value || '').trim();
+        if (!hookText) return;
+
+        const fontSize = parseInt(fontSizeRange.value, 10) || 44;
+        const fontFamily = fontFamilySelect.value;
+        const styleMode = titleStyleSelect.value;
+        const pos = hookPosSelect.value;
+
+        let yCenter = h - 105;
+        if (pos === 'top') yCenter = 96;
+        if (pos === 'center') yCenter = h / 2;
+
+        ctx.save();
+        ctx.font = `700 ${fontSize}px ${fontFamily}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const maxW = w - 96;
+
+        if (styleMode === 'box-dark') {
+            const metrics = ctx.measureText(hookText);
+            const boxW = Math.min(maxW, metrics.width + 48);
+            const boxH = fontSize + 28;
+            ctx.fillStyle = 'rgba(12, 14, 19, 0.84)';
+            ctx.fillRect((w - boxW) / 2, yCenter - boxH / 2, boxW, boxH);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(hookText, w / 2, yCenter, boxW - 24);
+        } else if (styleMode === 'box-lime') {
+            const metrics = ctx.measureText(hookText);
+            const boxW = Math.min(maxW, metrics.width + 48);
+            const boxH = fontSize + 28;
+            ctx.fillStyle = '#b8ff2c';
+            ctx.fillRect((w - boxW) / 2, yCenter - boxH / 2, boxW, boxH);
+            ctx.fillStyle = '#0d0f12';
+            ctx.fillText(hookText, w / 2, yCenter, boxW - 24);
+        } else if (styleMode === 'no-box-stroke') {
+            ctx.lineWidth = Math.max(3, Math.round(fontSize * 0.08));
+            ctx.strokeStyle = 'rgba(10, 12, 16, 0.92)';
+            ctx.strokeText(hookText, w / 2, yCenter, maxW);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(hookText, w / 2, yCenter, maxW);
+        } else if (styleMode === 'no-box-glow') {
+            ctx.shadowColor = 'rgba(255, 255, 255, 0.85)';
+            ctx.shadowBlur = 24;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(hookText, w / 2, yCenter, maxW);
+        } else {
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+            ctx.shadowBlur = 14;
+            ctx.shadowOffsetY = 4;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(hookText, w / 2, yCenter, maxW);
+        }
+
+        ctx.restore();
+    }
+
+    function drawTransitionEffect(nowPerf, w, h) {
+        const elapsed = (nowPerf - transitionStartPerf) / 1000;
+        const duration = 0.45;
+        if (elapsed < 0 || elapsed > duration) return;
+
+        const p = elapsed / duration;
+        const alpha = Math.sin(p * Math.PI);
+
+        ctx.save();
+        if (activeTransitionKind === 'flash') {
+            ctx.fillStyle = `rgba(255, 255, 255, ${(alpha * 0.85).toFixed(3)})`;
+            ctx.fillRect(0, 0, w, h);
+        } else if (activeTransitionKind === 'zoom') {
+            ctx.strokeStyle = `rgba(255, 255, 255, ${(alpha * 0.7).toFixed(3)})`;
+            ctx.lineWidth = 10;
+            const pad = (1 - alpha) * 220;
+            ctx.strokeRect(pad, pad, w - pad * 2, h - pad * 2);
+        } else if (activeTransitionKind === 'wipe') {
+            const wipeX = p * w;
+            ctx.fillStyle = 'rgba(13, 15, 20, 0.65)';
+            ctx.fillRect(0, 0, wipeX, h);
+        } else if (activeTransitionKind === 'glitch') {
+            for (let i = 0; i < 8; i++) {
+                const sliceY = ((i * 97 + nowPerf * 0.4) % h);
+                ctx.fillStyle = i % 2 === 0
+                    ? `rgba(255, 255, 255, ${(alpha * 0.35).toFixed(3)})`
+                    : `rgba(41, 82, 255, ${(alpha * 0.35).toFixed(3)})`;
+                ctx.fillRect(0, sliceY, w, 16);
+            }
+        }
+        ctx.restore();
+    }
+
+    function drawFrame(nowPerf) {
+        const w = canvas.width;
+        const h = canvas.height;
+        const nowSec = nowPerf / 1000;
+
+        ctx.save();
+        ctx.clearRect(0, 0, w, h);
+
+        const zoomElapsed = (nowPerf - transitionStartPerf) / 1000;
+        let scale = 1;
+        if (activeTransitionKind === 'zoom' && zoomElapsed >= 0 && zoomElapsed <= 0.45) {
+            scale = 1 + Math.sin((zoomElapsed / 0.45) * Math.PI) * 0.08;
+        }
+
+        ctx.translate(w / 2, h / 2);
+        ctx.scale(scale, scale);
+        ctx.translate(-w / 2, -h / 2);
+
+        ctx.filter = applyColorFilterString();
+
+        if (!isDemoMode && sourceVideo.src && sourceVideo.readyState >= 2) {
+            ctx.drawImage(sourceVideo, 0, 0, w, h);
+        } else {
+            const grad = ctx.createLinearGradient(0, 0, w, h);
+            grad.addColorStop(0, '#0b0e14');
+            grad.addColorStop(0.5, '#151c29');
+            grad.addColorStop(1, '#080a0e');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, w, h);
+
+            for (let i = 0; i < 6; i++) {
+                const xPos = ((nowSec * 190 + i * 240) % (w + 300)) - 150;
+                ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 255, 255, 0.08)' : 'rgba(41, 82, 255, 0.16)';
+                ctx.beginPath();
+                ctx.arc(xPos, 210 + Math.sin(nowSec * 2 + i) * 70, 95 + (i % 3) * 28, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.filter = 'none';
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+            ctx.font = '700 18px "Archivo", sans-serif';
+            ctx.fillText('DEMO REEL PREVIEW', 42, 48);
+        }
+
+        ctx.filter = 'none';
+        drawTitleOverlay(w, h);
+        drawTransitionEffect(nowPerf, w, h);
+        ctx.restore();
+    }
+
+    let lastFramePerf = performance.now();
+
+    function editorLoop(nowPerf) {
+        const dt = Math.min(0.1, (nowPerf - lastFramePerf) / 1000);
+        lastFramePerf = nowPerf;
+
+        const speed = parseFloat(speedRange.value) || 1;
+        const dur = getDuration();
+
+        if (isDemoMode || !sourceVideo.src) {
+            if (demoPlaying) {
+                demoTime += dt * speed;
+                if (demoTime >= trimOut) {
+                    demoTime = trimIn;
+                }
+            }
+        } else if (!sourceVideo.paused) {
+            if (sourceVideo.currentTime >= trimOut) {
+                sourceVideo.currentTime = trimIn;
+            }
+        }
+
+        const cur = getCurrentTime();
+        if (document.activeElement !== scrubberInput) {
+            scrubberInput.max = dur.toFixed(2);
+            scrubberInput.value = cur.toFixed(2);
+        }
+        timecodeReadout.textContent = `${formatTime(cur)} / ${formatTime(dur)} • IN ${trimIn.toFixed(1)}s — OUT ${trimOut.toFixed(1)}s`;
+
+        drawFrame(nowPerf);
+        requestAnimationFrame(editorLoop);
+    }
+
+    syncTrimBoundsUI();
+    requestAnimationFrame(editorLoop);
+
+    // Экспорт в выбранный формат (MP4, WebM VP9, WebM VP8, PNG)
+    function pickRecorderMime(selectedFormat) {
+        const candidates = [];
+
+        if (selectedFormat === 'mp4') {
+            candidates.push(
+                'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+                'video/mp4;codecs=avc1',
+                'video/mp4',
+                'video/webm;codecs=h264',
+                'video/webm;codecs=vp9',
+                'video/webm'
+            );
+        } else if (selectedFormat === 'webm-vp9') {
+            candidates.push(
+                'video/webm;codecs=vp9,opus',
+                'video/webm;codecs=vp9',
+                'video/webm'
+            );
+        } else if (selectedFormat === 'webm-vp8') {
+            candidates.push(
+                'video/webm;codecs=vp8,opus',
+                'video/webm;codecs=vp8',
+                'video/webm'
+            );
+        }
+
+        if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') {
+            return { mimeType: '', ext: selectedFormat === 'mp4' ? 'mp4' : 'webm' };
+        }
+
+        for (const mime of candidates) {
+            if (MediaRecorder.isTypeSupported(mime)) {
+                const isMp4 = mime.includes('mp4');
+                return { mimeType: mime, ext: isMp4 ? 'mp4' : 'webm' };
+            }
+        }
+
+        return { mimeType: '', ext: selectedFormat === 'mp4' ? 'mp4' : 'webm' };
+    }
+
+    function triggerFileDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    exportVideoBtn.addEventListener('click', () => {
+        const formatChoice = exportFormatSelect.value;
+
+        if (formatChoice === 'png-frame') {
+            drawFrame(performance.now());
+            canvas.toBlob((blob) => {
+                if (!blob) {
+                    exportStatusNote.textContent = 'Не удалось сформировать PNG-кадр.';
+                    return;
+                }
+                triggerFileDownload(blob, 'rynashko-frame.png');
+                exportStatusNote.textContent = 'Готово: сохранён стоп-кадр rynashko-frame.png';
+            }, 'image/png');
+            return;
+        }
+
+        if (typeof MediaRecorder === 'undefined' || typeof canvas.captureStream !== 'function') {
+            exportStatusNote.textContent = 'Браузер не поддерживает запись потока MediaRecorder. Используй экспорт в PNG-кадр.';
+            return;
+        }
+
+        const { mimeType, ext } = pickRecorderMime(formatChoice);
+        const stream = canvas.captureStream(30);
+
+        if (audioCtx && audioCtx.createMediaStreamDestination) {
+            try {
+                const dest = audioCtx.createMediaStreamDestination();
+                if (musicGain) musicGain.connect(dest);
+                dest.stream.getAudioTracks().forEach(track => stream.addTrack(track));
+            } catch (_) {}
+        }
+
+        let recorder;
+        try {
+            recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+        } catch (_) {
+            recorder = new MediaRecorder(stream);
+        }
+
+        const chunks = [];
+        recorder.ondataavailable = (ev) => {
+            if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+        };
+
+        const recordDurationMs = Math.min(6000, Math.max(1500, ((trimOut - trimIn) / (parseFloat(speedRange.value) || 1)) * 1000));
+        exportVideoBtn.disabled = true;
+        exportStatusNote.textContent = `Идёт экспорт (${formatChoice.toUpperCase()}) ~${(recordDurationMs / 1000).toFixed(1)} сек...`;
+
+        recorder.onstop = () => {
+            const finalMime = recorder.mimeType || mimeType || (ext === 'mp4' ? 'video/mp4' : 'video/webm');
+            const blob = new Blob(chunks, { type: finalMime });
+            triggerFileDownload(blob, `rynashko-edit.${ext}`);
+            exportVideoBtn.disabled = false;
+            exportStatusNote.textContent = `Экспорт завершён: файл rynashko-edit.${ext} скачан (${finalMime}).`;
+        };
+
+        recorder.start();
+        setTimeout(() => {
+            if (recorder.state !== 'inactive') recorder.stop();
+        }, recordDurationMs);
+    });
+</script>
+</body>
+</html>
